@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Quiz - Mr. Alaa El-Naggar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. General Setup --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* --- 2. Splash Screen & Lock Screen --- */
+        #splash-screen,
+        #taken-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10000;
+        }
+
+        #splash-screen {
+            background-color: #001f3f; /* Dark Blue */
+            color: white;
+        }
+
+        #splash-screen img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 8px solid #FFD700; /* Gold */
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        #splash-screen h2 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        #splash-screen p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        #countdown {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #FFD700; /* Gold */
+        }
+
+        #taken-screen {
+            display: none;
+            background-color: #000;
+            color: red;
+            padding: 20px;
+        }
+
+        #taken-screen .img-frame {
+            border: 12px solid #FFD700; /* Gold */
+            border-radius: 50%; /* Oval/Circle */
+            overflow: hidden;
+            width: 300px;
+            height: 300px;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
+        }
+
+        #taken-screen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #taken-screen .message {
+            font-size: 2rem;
+            font-weight: 700;
+            border: 5px solid #00FF00; /* Green */
+            background: #1a1a1a;
+            padding: 30px;
+            margin-top: 30px;
+            border-radius: 15px;
+        }
+
+        /* --- 3. Main Quiz Wrapper --- */
+        #quiz-wrapper {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            display: none; /* Hidden until splash screen finishes */
+        }
+
+        /* --- 4. Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #004a99;
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #004a99; /* Deep Blue */
+            margin-bottom: 5px;
+        }
+
+        header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #555;
+        }
+
+        /* --- 5. Name & Timer --- */
+        #name-container {
+            margin-bottom: 20px;
+        }
+
+        #student-name {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #student-name::placeholder {
+            color: #999;
+            font-weight: 400;
+        }
+
+        #timer {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: #ffffff;
+            color: #d9534f; /* Red */
+            padding: 15px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- 6. Question Cards --- */
+        .quiz-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 8px solid #007bff; /* Blue accent */
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .quiz-card h3 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #004a99;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* Specific card colors */
+        .quiz-card:nth-child(4n+2) { border-left-color: #28a745; /* Green */ }
+        .quiz-card:nth-child(4n+3) { border-left-color: #ffc107; /* Yellow */ }
+        .quiz-card:nth-child(4n+4) { border-left-color: #17a2b8; /* Teal */ }
+
+        .dialog-passage {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        .dialog-passage .speaker {
+            font-weight: 700;
+            color: #0056b3;
+        }
+
+        .passage {
+            background: #f9f9f9;
+            border-left: 4px solid #0056b3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+        }
+
+        .question-block p,
+        .question-block label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* --- 7. Input Fields --- */
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-top: 5px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* --- 8. MCQ Options --- */
+        .options label {
+            display: block;
+            background: #f4f8fa;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 700;
+        }
+
+        .options label:hover {
+            background: #e9f1f6;
+            border-color: #007bff;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        /* --- 9. Buttons --- */
+        #finish-btn,
+        #whatsapp-btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 30px auto 10px auto;
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #finish-btn {
+            background: linear-gradient(90deg, #28a745, #218838); /* Green */
+        }
+        #finish-btn:hover {
+            background: linear-gradient(90deg, #218838, #28a745);
+            transform: scale(1.02);
+        }
+
+        #whatsapp-btn {
+            background: linear-gradient(90deg, #25D366, #128C7E); /* WhatsApp Green */
+        }
+        #whatsapp-btn:hover {
+            background: linear-gradient(90deg, #128C7E, #25D366);
+            transform: scale(1.02);
+        }
+
+        /* --- 10. Results & Feedback --- */
+        #results-container {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-top: 8px solid #004a99;
+        }
+
+        #score-display {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #004a99;
+            margin-bottom: 15px;
+        }
+
+        #feedback-message {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* Feedback colors */
+        .feedback-excellent { color: #28a745; } /* Green */
+        .feedback-good { color: #17a2b8; } /* Teal */
+        .feedback-effort { color: #ffc107; } /* Yellow */
+        .feedback-practice { color: #d9534f; } /* Red */
+
+        /* Correction Styling */
+        .options label.correct {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            font-weight: 900;
+        }
+
+        .options label.wrong {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            text-decoration: line-through;
+        }
+        
+        input.correct-answer,
+        textarea.correct-answer {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        input.wrong-answer,
+        textarea.wrong-answer {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .correct-answer-feedback {
+            display: block;
+            background: #cce5ff;
+            color: #004085;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .ungraded-note {
+            font-style: italic;
+            color: #777;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* --- 11. Footer --- */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #555;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-top: 2px solid #ddd;
+        }
+
+        /* --- 12. Responsive Design --- */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.2rem; }
+            header h2 { font-size: 1.3rem; }
+            .quiz-card { padding: 20px; }
+            .options label { padding: 12px; }
+            #timer { font-size: 1.5rem; }
+            #splash-screen img { width: 200px; height: 200px; }
+            #splash-screen h2 { font-size: 2rem; }
+            #splash-screen p { font-size: 1.2rem; }
+            #taken-screen .img-frame { width: 250px; height: 250px; }
+            #taken-screen .message { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <img src="https://i.pinimg.com/1200x/ec/a2/59/eca25945353140f4edd5b1f1f9ae241d.jpg" alt="Logo">
+        <h2>Mr. Alaa Al-Naggar</h2>
+        <p>Interactive Exams</p>
+        <p>01500073600</p>
+        <div id="countdown">10</div>
+    </div>
+
+    <div id="taken-screen">
+        <div class="img-frame">
+            <img src="https://i.pinimg.com/1200x/10/f8/3b/10f83b5db58414009fa4ed817bd3d99d.jpg" alt="Stop">
+        </div>
+        <p class="message">You have already taken this exam<br>مسموح بالمحاولة مرة واحدة فقط</p>
+    </div>
+
+    <div id="quiz-wrapper">
+        <header>
+            <h1>👉 Mr. Alaa El-Naggar مستر علاء النجار</h1>
+            <h2>Interactive English Quiz</h2>
+        </header>
+
+        <div id="timer-container">
+            <div id="timer">Time Left: 90:00</div>
+        </div>
+
+        <div id="name-container">
+            <input type="text" id="student-name" placeholder="Type your full name here... (مطلوب)" required>
+        </div>
+
+        <form id="quiz-form">
+
+            <div class="quiz-card">
+                <h3>I. Finish the following dialog</h3>
+                <div class="dialog-passage">
+                    <p><span class="speaker">Basant:</span> Is it your first visit to Egypt?</p>
+                    <p><span class="speaker">Tourist:</span> <strong id="q-label-1">(1)</strong> <input type="text" id="q_dialog1" data-question-text="Dialog (1): First visit?"> I came here before.</p>
+                    
+                    <p><span class="speaker">Basant:</span> <strong id="q-label-2">(2)</strong> <input type="text" id="q_dialog2" data-question-text="Dialog (2): Where from?"></p>
+                    <p><span class="speaker">Tourist:</span> I come from Ireland.</p>
+                    
+                    <p><span class="speaker">Basant:</span> <strong id="q-label-3">(3)</strong> <input type="text" id="q_dialog3" data-question-text="Dialog (3): How long?"></p>
+                    <p><span class="speaker">Tourist:</span> I will stay in Egypt for two weeks.</p>
+                    
+                    <p><span class="speaker">Basant:</span> What cities are you going to visit?</p>
+                    <p><span class="speaker">Tourist:</span> <strong id="q-label-4">(4)</strong> <input type="text" id="q_dialog4" data-question-text="Dialog (4): What cities?"></p>
+                    
+                    <p><span class="speaker">Basant:</span> Aswan and Luxor are interesting. I wish you an enjoyable visit.</p>
+                    <p><span class="speaker">Tourist:</span> <strong id="q-label-5">(5)</strong> <input type="text" id="q_dialog5" data-question-text="Dialog (5): Thank you"></p>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <h3>2. Read and complete the text</h3>
+                <p class="passage">
+                    (mind - leg - save - heart - hurt - medicine)
+                    <br><br>
+                    Dr, Magdi Yacoub was born in Egypt in 1935. When he was young, he enjoyed reading about science and <strong id="q-label-6">(1)</strong> <input type="text" id="q_fill1" data-question-text="Magdi Yacoub (1)">. When his father's sister died from <strong id="q-label-7">(2)</strong> <input type="text" id="q_fill2" data-question-text="Magdi Yacoub (2)"> disease, Magdi felt very sad. He began to wonder how doctors could <strong id="q-label-8">(3)</strong> <input type="text" id="q_fill3" data-question-text="Magdi Yacoub (3)"> people with heart problems. This question stayed in his <strong id="q-label-9">(4)</strong> <input type="text" id="q_fill4" data-question-text="Magdi Yacoub (4)"> for years. He decided to study medicine and learn everything about the heart.
+                </p>
+            </div>
+
+            <div class="quiz-card">
+                <h3>3. Read the following text, then answer</h3>
+                <div class="passage">
+                    Dr. Samira Mousa was a famous Egyptian scientist and the first Egyptian woman to work in atomic energy. She was born in 1917 in Gharbia, Egypt. From a young age, <u>she</u> loved science and wanted to use it to help her country. After finishing school, she studied physics at Cairo University and later became a lecturer there. She believed that nuclear energy could be used for peace, not war. Samira wanted Egypt to have the same scientific progress as other countries. She received a scholarship to study in the United States, but sadly, she died in a car accident in 1952. Her dream still inspires many young scientists in Egypt and around the world.
+                </div>
+                
+                <div class="question-block" id="q-label-10">
+                    <p>1. The underlined pronoun "she" refers to...........</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_samira1" value="a"> a. Samira Mousa</label>
+                        <label><input type="radio" name="q_samira1" value="b"> b. her mom</label>
+                        <label><input type="radio" name="q_samira1" value="c"> c. friend</label>
+                        <label><input type="radio" name="q_samira1" value="d"> d. sister</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-11">
+                    <p>2. Samira Mousa studied....................at university.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_samira2" value="a"> a. chemistry</label>
+                        <label><input type="radio" name="q_samira2" value="b"> b. biology</label>
+                        <label><input type="radio" name="q_samira2" value="c"> c. math</label>
+                        <label><input type="radio" name="q_samira2" value="d"> d. physics</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-12">
+                    <p>3. Samira Mousa believed that nuclear energy could be used for.........</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_samira3" value="a"> a. war</label>
+                        <label><input type="radio" name="q_samira3" value="b"> b. fight</label>
+                        <label><input type="radio" name="q_samira3" value="c"> c. accidents</label>
+                        <label><input type="radio" name="q_samira3" value="d"> d. peace</label>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <label for="q_samira4" id="q-label-13">4. When was Samira Mousa born?</label>
+                    <input type="text" id="q_samira4" data-question-text="Samira Mousa: When born?">
+                </div>
+
+                <div class="question-block">
+                    <label for="q_samira5" id="q-label-14">5. What nationality is Samira Mousa?</label>
+                    <input type="text" id="q_samira5" data-question-text="Samira Mousa: Nationality?">
+                </div>
+
+                <div class="question-block">
+                    <label for="q_samira6" id="q-label-15">6. Give a suitable title to the text.</label>
+                    <input type="text" id="q_samira6" data-question-text="Samira Mousa: Title">
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <h3>4. Choose the correct answer</h3>
+
+                <div class="question-block" id="q-label-16">
+                    <p>1. "..........." means who a person is.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_vocab1" value="a"> a. Identity</label>
+                        <label><input type="radio" name="q_vocab1" value="b"> b. Food</label>
+                        <label><input type="radio" name="q_vocab1" value="c"> c. Education</label>
+                        <label><input type="radio" name="q_vocab1" value="d"> d. Fruit</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-17">
+                    <p>2. To ................ means to change something to make it the way you want.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_vocab2" value="a"> a. customize</label>
+                        <label><input type="radio" name="q_vocab2" value="b"> b. delete</label>
+                        <label><input type="radio" name="q_vocab2" value="c"> c. shake</label>
+                        <label><input type="radio" name="q_vocab2" value="d"> d. rob</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-18">
+                    <p>3. "Adjust" and "adapt" are.............</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_vocab3" value="a"> a. adverbs</label>
+                        <label><input type="radio" name="q_vocab3" value="b"> b. antonyms</label>
+                        <label><input type="radio" name="q_vocab3" value="c"> c. synonyms</label>
+                        <label><input type="radio" name="q_vocab3" value="d"> d. prefixes</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-19">
+                    <p>4. The suffix "..............." gives the noun of the verb "educate".</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_vocab4" value="a"> a. - ment</label>
+                        <label><input type="radio" name="q_vocab4" value="b"> b. - ion</label>
+                        <label><input type="radio" name="q_vocab4" value="c"> c. - ed</label>
+                        <label><input type="radio" name="q_vocab4" value="d"> d. - ly</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-20">
+                    <p>5. They gave her a thumbs-up. This means they............</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_vocab5" value="a"> a. refused</label>
+                        <label><input type="radio" name="q_vocab5" value="b"> b. disagreed</label>
+                        <label><input type="radio" name="q_vocab5" value="c"> c. died</label>
+                        <label><input type="radio" name="q_vocab5" value="d"> d. agreed</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-21">
+                    <p>6. AI has a lot of benefits. This means it has..................</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_vocab6" value="a"> a. disadvantages</label>
+                        <label><input type="radio" name="q_vocab6" value="b"> b. cons</label>
+                        <label><input type="radio" name="q_vocab6" value="c"> c. advantages</label>
+                        <label><input type="radio" name="q_vocab6" value="d"> d. demerits</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <h3>5. Complete with the correct form</h3>
+                
+                <div class="question-block">
+                    <label for="q_gram1" id="q-label-22">1. The exam papers will be <input type="text" id="q_gram1" data-question-text="Correct Form (1): will be (check)"> (check) by the teacher.</label>
+                </div>
+                
+                <div class="question-block">
+                    <label for="q_gram2" id="q-label-23">2. If <input type="text" id="q_gram2" data-question-text="Correct Form (2): If... (had) ... would have"> (had) enough money, I would have helped you.</label>
+                    <p style="font-size:0.9rem; color:#777;">(Note: Type the full correct phrase, e.g., "I had had")</p>
+                </div>
+
+                <div class="question-block">
+                    <label for="q_gram3" id="q-label-24">3. She has <input type="text" id="q_gram3" data-question-text="Correct Form (3): has (gone) ... She is in Cairo"> (gone) to Aswan. She is in Cairo now.</label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <h3>6. Rewrite the following sentences</h3>
+                
+                <div class="question-block">
+                    <label for="q_rewrite1" id="q-label-25">1. He didn't have time, so he didn't help me. (Use: If)</label>
+                    <textarea id="q_rewrite1" data-question-text="Rewrite (1): He didn't have time... (If)"></textarea>
+                </div>
+                
+                <div class="question-block">
+                    <label for="q_rewrite2" id="q-label-26">2. They have lived in Luxor for ten years. (Use: since)</label>
+                    <textarea id="q_rewrite2" data-question-text="Rewrite (2): ...for ten years. (since)"></textarea>
+                </div>
+            </div>
+
+            <div class="quiz-card ungraded">
+                <h3>7. The story</h3>
+                <p class="ungraded-note">(Note: These questions refer to an external story and will not be auto-graded.)</p>
+                
+                <div class="question-block">
+                    <p>1. Zeina's idea became a....................project.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_story1" value="a"> a. silly</label>
+                        <label><input type="radio" name="q_story1" value="b"> b. shared</label>
+                        <label><input type="radio" name="q_story1" value="c"> c. difficult</label>
+                        <label><input type="radio" name="q_story1" value="d"> d. funny</label>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <label for="q_story2">2. What did Zeina do to start her project?</label>
+                    <input type="text" id="q_story2">
+                </div>
+            </div>
+
+            <div class="quiz-card ungraded">
+                <h3>8. Write a paragraph (110 words)</h3>
+                <p class="ungraded-note">(Note: This writing task will be sent to your teacher for review and is not auto-graded.)</p>
+                
+                <div class="question-block">
+                    <label for="q_writing">"How to communicate properly"</label>
+                    <textarea id="q_writing" placeholder="Write your paragraph here..."></textarea>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <h3>أسئلة خاصة بالمتفوقين</h3>
+                
+                <div class="question-block" id="q-label-27">
+                    <p>1. My house was built with cutting-edge technology. This means it was built with....................technology.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_extra1" value="a"> a. easy</label>
+                        <label><input type="radio" name="q_extra1" value="b"> b. wise</label>
+                        <label><input type="radio" name="q_extra1" value="c"> c. late</label>
+                        <label><input type="radio" name="q_extra1" value="d"> d. modern</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-28">
+                    <p>2. His search for answers led him ................ a heart surgeon.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_extra2" value="a"> a. become</label>
+                        <label><input type="radio" name="q_extra2" value="b"> b. becomes</label>
+                        <label><input type="radio" name="q_extra2" value="c"> c. becoming</label>
+                        <label><input type="radio" name="q_extra2" value="d"> d. to become</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-29">
+                    <p>3. Basant was too busy to do a sport. This means that she ................ a sport.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_extra3" value="a"> a. can do</label>
+                        <label><input type="radio" name="q_extra3" value="b"> b. can't do</label>
+                        <label><input type="radio" name="q_extra3" value="c"> c. could do</label>
+                        <label><input type="radio" name="q_extra3" value="d"> d. couldn't do</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-30">
+                    <p>4. When he ................ , we knew that he agreed.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_extra4" value="a"> a. nodded</label>
+                        <label><input type="radio" name="q_extra4" value="b"> b. shook</label>
+                        <label><input type="radio" name="q_extra4" value="c"> c. died</label>
+                        <label><input type="radio" name="q_extra4" value="d"> d. drowned</label>
+                    </div>
+                </div>
+
+                <div class="question-block" id="q-label-31">
+                    <p>5. ................ I had time, I would have visited my friend.</p>
+                    <div class="options">
+                        <label><input type="radio" name="q_extra5" value="a"> a. If</label>
+                        <label><input type="radio" name="q_extra5" value="b"> b. Had</label>
+                        <label><input type="radio" name="q_extra5" value="c"> c. Has</label>
+                        <label><input type="radio" name="q_extra5" value="d"> d. Did</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="finish-btn">Finish Exam</button>
+        </form>
+
+        <div id="results-container">
+            <h2 id="results-title">Your Results</h2>
+            <p id="score-display">Your score is: 0 / 0</p>
+            <p id="feedback-message"></p>
+            <button id="whatsapp-btn" style="display: none;">📩 Send Your Result via WhatsApp</button>
+        </div>
+
+        <footer>
+            صمم بواسطة مستر علاء النجار 01500073600
+        </footer>
+    </div>
+
+    <script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. CONFIGURATION & STATE ---
+
+            // Contact number for WhatsApp
+            const WHATSAPP_NUMBER = "+201500073600";
+            
+            // Total time for the quiz in seconds (90 minutes)
+            const TOTAL_TIME = 90 * 60; 
+
+            // State variables
+            let timeLeft = TOTAL_TIME;
+            let timerInterval = null;
+            let timerStarted = false;
+            let totalScore = 0;
+            let wrongAnswersReport = "";
+            let studentName = "";
+            let writingTaskAnswer = "";
+
+            /**
+             * This is the master answer key.
+             * It defines how every gradable question is scored.
+             * - type: 'radio' (MCQ) or 'text' (Fill-in)
+             * - id: The HTML id of the input (for text)
+             * - name: The HTML name attribute (for radio groups)
+             * - answer: The correct value (for radio)
+             * - answer: { full: '...', keywords: [...] } (for text)
+             * - 'full' is the model answer shown to the student.
+             * - 'keywords' are used for the 50% partial credit logic.
+             */
+            const questions = [
+                // 1. Dialog (5 questions)
+                { id: 'q_dialog1', type: 'text', answer: { full: "No, it isn't.", keywords: ['no', 'isn\'t', 'isnt'] }, points: 1 },
+                { id: 'q_dialog2', type: 'text', answer: { full: "Where are you from?", keywords: ['where', 'from'] }, points: 1 },
+                { id: 'q_dialog3', type: 'text', answer: { full: "How long will you stay?", keywords: ['how long', 'stay'] }, points: 1 },
+                { id: 'q_dialog4', type: 'text', answer: { full: "I will visit Aswan and Luxor.", keywords: ['aswan', 'luxor'] }, points: 1 },
+                { id: 'q_dialog5', type: 'text', answer: { full: "Thank you.", keywords: ['thank'] }, points: 1 },
+
+                // 2. Fill in (Magdi Yacoub) (4 questions)
+                { id: 'q_fill1', type: 'text', answer: { full: "medicine", keywords: ['medicine'] }, points: 1 },
+                { id: 'q_fill2', type: 'text', answer: { full: "heart", keywords: ['heart'] }, points: 1 },
+                { id: 'q_fill3', type: 'text', answer: { full: "save", keywords: ['save'] }, points: 1 },
+                { id: 'q_fill4', type: 'text', answer: { full: "mind", keywords: ['mind'] }, points: 1 },
+
+                // 3. Reading (Samira Mousa) (3 MCQ, 3 Open = 6 questions)
+                { name: 'q_samira1', type: 'radio', answer: 'a', points: 1 },
+                { name: 'q_samira2', type: 'radio', answer: 'd', points: 1 },
+                { name: 'q_samira3', type: 'radio', answer: 'd', points: 1 },
+                { id: 'q_samira4', type: 'text', answer: { full: "In 1917", keywords: ['1917'] }, points: 1 },
+                { id: 'q_samira5', type: 'text', answer: { full: "Egyptian", keywords: ['egyptian'] }, points: 1 },
+                { id: 'q_samira6', type: 'text', answer: { full: "Dr. Samira Mousa / A Famous Egyptian Scientist", keywords: ['samira', 'mousa', 'scientist', 'egyptian'] }, points: 1 },
+                
+                // 4. Vocabulary (6 questions)
+                { name: 'q_vocab1', type: 'radio', answer: 'a', points: 1 },
+                { name: 'q_vocab2', type: 'radio', answer: 'a', points: 1 },
+                { name: 'q_vocab3', type: 'radio', answer: 'c', points: 1 },
+                { name: 'q_vocab4', type: 'radio', answer: 'b', points: 1 },
+                { name: 'q_vocab5', type: 'radio', answer: 'd', points: 1 },
+                { name: 'q_vocab6', type: 'radio', answer: 'c', points: 1 },
+
+                // 5. Grammar (3 questions)
+                { id: 'q_gram1', type: 'text', answer: { full: "checked", keywords: ['checked'] }, points: 1 },
+                { id: 'q_gram2', type: 'text', answer: { full: "I had had", keywords: ['had had'] }, points: 1 },
+                { id: 'q_gram3', type: 'text', answer: { full: "been", keywords: ['been'] }, points: 1 },
+
+                // 6. Rewrite (2 questions)
+                { id: 'q_rewrite1', type: 'text', answer: { full: "If he had had time, he would have helped me.", keywords: ['if', 'had had', 'would have helped'] }, points: 1 },
+                { id: 'q_rewrite2', type: 'text', answer: { full: "It has been ten years since they started living in Luxor.", keywords: ['since', 'ten years'] }, points: 1 },
+
+                // 7. Extra Questions (5 questions)
+                { name: 'q_extra1', type: 'radio', answer: 'd', points: 1 },
+                { name: 'q_extra2', type: 'radio', answer: 'd', points: 1 },
+                { name: 'q_extra3', type: 'radio', answer: 'd', points: 1 },
+                { name: 'q_extra4', type: 'radio', answer: 'a', points: 1 },
+                { name: 'q_extra5', type: 'radio', answer: 'b', points: 1 },
+            ];
+            
+            // Calculate max score
+            const MAX_SCORE = questions.reduce((sum, q) => sum + q.points, 0);
+
+            // --- 2. HTML ELEMENT REFERENCES ---
+            const splashScreen = document.getElementById('splash-screen');
+            const takenScreen = document.getElementById('taken-screen');
+            const quizWrapper = document.getElementById('quiz-wrapper');
+            const countdownDisplay = document.getElementById('countdown');
+            
+            const quizForm = document.getElementById('quiz-form');
+            const studentNameInput = document.getElementById('student-name');
+            const timerDisplay = document.getElementById('timer');
+            
+            const finishBtn = document.getElementById('finish-btn');
+            const resultsContainer = document.getElementById('results-container');
+            const scoreDisplay = document.getElementById('score-display');
+            const feedbackMessage = document.getElementById('feedback-message');
+            const whatsappBtn = document.getElementById('whatsapp-btn');
+
+            // --- 3. CORE FUNCTIONS ---
+
+            /**
+             * Initializes the quiz flow.
+             * Checks if the quiz has already been taken.
+             * Shows splash screen or "taken" screen.
+             */
+            function initQuiz() {
+                if (localStorage.getItem('quizTaken') === 'true') {
+                    // User has already taken the exam
+                    takenScreen.style.display = 'flex';
+                    splashScreen.style.display = 'none';
+                    quizWrapper.style.display = 'none';
+                } else {
+                    // First-time visit, show splash screen
+                    splashScreen.style.display = 'flex';
+                    startSplashCountdown();
+                }
+            }
+
+            /**
+             * Starts the 10-second countdown on the splash screen.
+             */
+            function startSplashCountdown() {
+                let count = 10;
+                countdownDisplay.textContent = count;
+                
+                const interval = setInterval(() => {
+                    count--;
+                    countdownDisplay.textContent = count;
+                    if (count <= 0) {
+                        clearInterval(interval);
+                        showQuiz();
+                    }
+                }, 1000);
+            }
+
+            /**
+             * Hides the splash screen and shows the main quiz.
+             */
+            function showQuiz() {
+                splashScreen.style.display = 'none';
+                quizWrapper.style.display = 'block';
+            }
+
+            /**
+             * Starts the 90-minute exam timer.
+             * This is called only once, on the first user interaction.
+             */
+            function startExamTimer() {
+                if (timerStarted) return; // Prevent multiple starts
+                timerStarted = true;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    timerDisplay.textContent = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerDisplay.textContent = "Time's Up!";
+                        timerDisplay.style.color = '#d9534f';
+                        handleSubmit(); // Auto-submit when time is up
+                    } else if (timeLeft < 5 * 60) { // Last 5 minutes
+                        timerDisplay.style.color = '#ffc107'; // Yellow
+                    }
+                }, 1000);
+            }
+
+            /**
+             * Handles the form submission (either by button or timer).
+             * This is the main grading logic.
+             */
+            function handleSubmit(event) {
+                if (event) event.preventDefault(); // Stop form from reloading page
+                
+                // 1. Stop timer
+                clearInterval(timerInterval);
+                timerStarted = false;
+
+                // 2. Validate name
+                studentName = studentNameInput.value.trim();
+                if (studentName === "") {
+                    alert("Please enter your name before finishing the exam.\nمن فضلك أدخل اسمك قبل إنهاء الامتحان.");
+                    return; // Stop submission
+                }
+                
+                // 3. Reset score & report
+                totalScore = 0;
+                wrongAnswersReport = "\n--- 📝 Wrong Answers Report ---\n";
+
+                // 4. Grade each question
+                questions.forEach((q, index) => {
+                    let isCorrect = false;
+                    let userAnswer = "";
+                    const questionLabel = document.getElementById(`q-label-${index + 1}`);
+                    let questionText = questionLabel ? questionLabel.textContent : `Question ${index + 1}`;
+                    
+                    if (q.type === 'radio') {
+                        // --- Grade MCQ ---
+                        const selectedOption = document.querySelector(`input[name="${q.name}"]:checked`);
+                        const options = document.querySelectorAll(`input[name="${q.name}"]`);
+                        
+                        if (selectedOption) {
+                            userAnswer = selectedOption.value;
+                            isCorrect = (userAnswer === q.answer);
+                            
+                            // Highlight wrong selection
+                            if (!isCorrect) {
+                                selectedOption.parentElement.classList.add('wrong');
+                            }
+                        } else {
+                            userAnswer = "No Answer";
+                        }
+                        
+                        // Highlight correct answer
+                        options.forEach(opt => {
+                            if (opt.value === q.answer) {
+                                opt.parentElement.classList.add('correct');
+                            }
+                        });
+
+                    } else if (q.type === 'text') {
+                        // --- Grade Text Input ---
+                        const inputEl = document.getElementById(q.id);
+                        userAnswer = inputEl.value.trim();
+                        const cleanUserAnswer = userAnswer.toLowerCase().replace(/[.,!?'"]/g, '');
+                        questionText = inputEl.dataset.questionText || questionText;
+
+                        if (cleanUserAnswer) {
+                            let keywordMatches = 0;
+                            q.answer.keywords.forEach(kw => {
+                                if (cleanUserAnswer.includes(kw.toLowerCase())) {
+                                    keywordMatches++;
+                                }
+                            });
+                            
+                            // 50% keyword match logic
+                            isCorrect = (keywordMatches / q.answer.keywords.length) >= 0.5;
+                        }
+
+                        if (isCorrect) {
+                            inputEl.classList.add('correct-answer');
+                        } else {
+                            inputEl.classList.add('wrong-answer');
+                            // Add feedback with the correct answer
+                            const feedback = document.createElement('span');
+                            feedback.className = 'correct-answer-feedback';
+                            feedback.textContent = `Correct Answer: ${q.answer.full}`;
+                            inputEl.parentElement.appendChild(feedback);
+                        }
+                    }
+                    
+                    // 5. Update score and report
+                    if (isCorrect) {
+                        totalScore += q.points;
+                    } else {
+                        // Add to the wrong answer report for WhatsApp
+                        wrongAnswersReport += `\nQ: ${questionText}\nYour Answer: ${userAnswer}\nCorrect: ${q.type === 'radio' ? q.answer.toUpperCase() : q.answer.full}\n---`;
+                    }
+                });
+                
+                // 6. Get writing task (ungraded)
+                writingTaskAnswer = document.getElementById('q_writing').value.trim();
+                if (writingTaskAnswer) {
+                    wrongAnswersReport += `\n\n--- ✍️ Writing Task ---\n${writingTaskAnswer}\n---`;
+                }
+
+                // 7. Lock the quiz
+                lockQuiz();
+
+                // 8. Display results
+                displayResults();
+            }
+
+            /**
+             * Locks the quiz after submission.
+             */
+            function lockQuiz() {
+                // Set flag in local storage
+                localStorage.setItem('quizTaken', 'true');
+
+                // Disable all form inputs
+                const inputs = quizForm.querySelectorAll('input, textarea, button');
+                inputs.forEach(input => {
+                    input.disabled = true;
+                });
+                
+                finishBtn.style.display = 'none'; // Hide finish button
+                studentNameInput.disabled = true;
+                studentNameInput.style.background = '#eee';
+            }
+
+            /**
+             * Shows the final score and feedback.
+             */
+            function displayResults() {
+                const percentage = (totalScore / MAX_SCORE) * 100;
+                
+                scoreDisplay.textContent = `Your score is: ${totalScore} / ${MAX_SCORE}`;
+                
+                if (percentage === 100) {
+                    feedbackMessage.textContent = "🌟 Excellent!";
+                    feedbackMessage.className = 'feedback-excellent';
+                } else if (percentage >= 75) {
+                    feedbackMessage.textContent = "👍 Good job!";
+                    feedbackMessage.className = 'feedback-good';
+                } else if (percentage >= 50) {
+                    feedbackMessage.textContent = "💪 Good effort!";
+                    feedbackMessage.className = 'feedback-effort';
+                } else {
+                    feedbackMessage.textContent = "📚 Keep practicing!";
+                    feedbackMessage.className = 'feedback-practice';
+                }
+                
+                resultsContainer.style.display = 'block';
+                whatsappBtn.style.display = 'block';
+                
+                // Scroll to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            /**
+             * Formats and opens the WhatsApp message.
+             */
+            function sendWhatsAppMessage() {
+                const message = `Hello, I’m ${studentName}.
+My score is ${totalScore}/${MAX_SCORE}.
+${wrongAnswersReport}`;
+
+                const whatsappURL = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`;
+                
+                window.open(whatsappURL, '_blank');
+            }
+
+            // --- 4. EVENT LISTENERS ---
+
+            // Start the exam timer on the *first* interaction (click or keypress)
+            quizForm.addEventListener('input', startExamTimer, { once: true });
+            
+            // Handle form submission
+            quizForm.addEventListener('submit', handleSubmit);
+            
+            // Handle WhatsApp button click
+            whatsappBtn.addEventListener('click', sendWhatsAppMessage);
+
+            // --- 5. START THE QUIZ ---
+            initQuiz();
+
+        });
+    </script>
+
+</body>
+</html>
